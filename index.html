@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>IAMDOPAMINE SOFT</title>
+<meta name="theme-color" content="#1d1633">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DOPA SOFT">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" type="image/png" href="./icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{width:100%;height:100%;background:#1d1633;overflow:hidden;touch-action:none;overscroll-behavior:none;font-family:ui-rounded,"SF Pro Rounded","Nunito","Quicksand",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .3s}#hud.on{opacity:1}
+#top{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:calc(env(safe-area-inset-left) + 16px);right:calc(env(safe-area-inset-right) + 16px);display:flex;justify-content:space-between;align-items:flex-start}
+.col{min-width:90px}.col.r{text-align:right}.col.mid{text-align:center;flex:1}
+.lbl{font-size:10px;letter-spacing:3px;opacity:.6;font-weight:700}
+#score,#best{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(216,180,254,.7)}
+#best{font-size:16px;opacity:.85}
+#mult{font-size:22px;font-weight:800;letter-spacing:2px;color:#a5f3fc;text-shadow:0 0 14px currentColor}
+#mult.od{color:#f0abfc;animation:odp .46s infinite alternate;will-change:transform,opacity}@keyframes odp{to{opacity:.8;transform:scale(1.07)}}
+#bar{margin:7px auto 0;width:62%;height:7px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+#barfill{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(.04);will-change:transform;background:linear-gradient(90deg,#c4b5fd,#7ef3d8,#fcd34d,#fda4af,#f0abfc);background-size:100vw 100%;border-radius:4px}
+#shields{margin-top:7px}
+#shields i{display:inline-block;width:13px;height:13px;margin-left:6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#a5f3fc 45%,#818cf8);box-shadow:0 0 10px #a5f3fc;transition:opacity .3s,transform .3s}
+#shields i.off{opacity:.18;transform:scale(.7);box-shadow:none}
+#shields.blink i{animation:bl .16s infinite alternate}@keyframes bl{to{opacity:.35}}
+#fb{position:absolute;left:0;right:0;top:35%;text-align:center;font-size:34px;font-weight:800;letter-spacing:3px;opacity:0}
+#fb.go{animation:fb .6s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes fb{0%{opacity:1;transform:scale(1.45)}30%{transform:scale(.96)}100%{opacity:0;transform:translateY(-26px) scale(1)}}
+#combo{position:absolute;left:0;right:0;top:calc(35% + 42px);text-align:center;font-size:13px;letter-spacing:4px;font-weight:800;opacity:.75}
+#vign{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 110px 30px rgba(20,10,40,.7)}
+#flash{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(160,140,220,0) 30%,rgba(139,127,184,.5))}
+#flash.go{animation:fl .7s ease-out}@keyframes fl{0%{opacity:1}100%{opacity:0}}
+#aurora{position:fixed;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;background:conic-gradient(from 0deg at 50% 70%,#c4b5fd,#7ef3d8,#fcd34d,#fda4af,#f0abfc,#67e8f9,#c4b5fd);filter:blur(30px)}
+#aurora.go{animation:au 1.3s ease-out}@keyframes au{0%{opacity:.75;transform:scale(.6)}100%{opacity:0;transform:scale(1.6)}}
+#fever{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;box-shadow:inset 0 0 70px 20px rgba(252,211,77,.55),inset 0 0 150px 50px rgba(240,171,252,.45)}
+#fever{will-change:opacity}#fever.on{opacity:1;animation:fv .9s infinite alternate}@keyframes fv{to{opacity:.6}}
+#edge{position:fixed;inset:0;pointer-events:none;opacity:0;color:#c4b5fd;border-radius:0;box-shadow:inset 0 0 50px 8px currentColor,inset 0 0 140px 24px currentColor;will-change:opacity}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .25s;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#start{justify-content:flex-start;padding-top:calc(env(safe-area-inset-top) + 9vh)}
+.hidden{opacity:0;pointer-events:none}
+h1{font-size:min(10vw,60px);font-weight:900;letter-spacing:min(.6vw,5px);white-space:nowrap;background:linear-gradient(90deg,#c4b5fd,#7ef3d8 35%,#fcd34d 65%,#fda4af);-webkit-background-clip:text;background-clip:text;color:transparent;animation:tp 2.4s ease-in-out infinite alternate}
+@keyframes tp{to{opacity:.8}}
+.soft{margin-top:2px;font-size:min(7vw,38px);font-weight:900;letter-spacing:min(3vw,18px);padding-left:min(3vw,18px);color:#fbcfe8;text-shadow:0 0 18px #f0abfc,0 0 40px #c4b5fd}
+.sub{margin-top:14px;font-size:12px;letter-spacing:4px;font-weight:800;opacity:.85}
+.btn{margin-top:30px;padding:15px 36px;border-radius:40px;font-weight:900;letter-spacing:4px;font-size:17px;background:linear-gradient(135deg,rgba(196,181,253,.35),rgba(126,243,216,.3));border:2px solid rgba(255,255,255,.8);box-shadow:0 0 26px rgba(196,181,253,.7),inset 0 0 18px rgba(255,255,255,.25);animation:bp .48s ease-in-out infinite alternate;will-change:transform}
+@keyframes bp{to{transform:scale(1.06,0.95)}}
+#start .btn{margin-top:auto;margin-bottom:6vh}
+.legend{margin-bottom:calc(env(safe-area-inset-bottom) + 5vh);font-size:11px;letter-spacing:1.6px;line-height:2.1;opacity:.85;font-weight:700;text-align:left}
+.legend b{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:9px;vertical-align:middle;box-shadow:0 0 8px currentColor}
+.go-t{font-size:32px;font-weight:900;letter-spacing:6px;color:#e9d5ff;text-shadow:0 0 22px #c4b5fd}
+#final{margin-top:16px;font-size:58px;font-weight:900;text-shadow:0 0 22px #7ef3d8}
+#newbest{margin-top:8px;font-size:15px;font-weight:900;letter-spacing:5px;color:#fcd34d;text-shadow:0 0 16px #fcd34d;animation:tp .5s infinite alternate}
+#bestline{margin-top:8px;font-size:13px;letter-spacing:3px;opacity:.75}
+#beatbar{position:absolute;left:16%;right:16%;bottom:calc(env(safe-area-inset-bottom) + 22px);height:5px;border-radius:3px;background:rgba(255,255,255,.08)}
+#bl,#br{position:absolute;top:0;height:100%;width:50%;transform:scaleX(0);will-change:transform;border-radius:3px;background:#c4b5fd}
+#bl{left:0;transform-origin:0 50%}#br{right:0;transform-origin:100% 50%}
+#bc{position:absolute;left:50%;top:-5px;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;background:#c4b5fd;box-shadow:0 0 16px #fff;opacity:.3}
+#act{position:absolute;left:0;right:0;top:17%;text-align:center;font-size:42px;font-weight:900;letter-spacing:3px;text-shadow:0 0 18px currentColor,0 0 40px currentColor;will-change:transform,opacity}
+#act.pop{animation:ap .35s cubic-bezier(.2,1.8,.4,1)}@keyframes ap{0%{transform:scale(1.5,0.7);opacity:.2}100%{transform:scale(1);opacity:1}}
+#act.rapid{animation:rp .12s infinite alternate}@keyframes rp{to{transform:scale(1.08,0.94)}}
+#pips{position:absolute;left:0;right:0;top:calc(17% + 58px);text-align:center;font-size:34px;letter-spacing:12px}
+#pips span{opacity:.28;display:inline-block;transition:transform .12s}
+#pips span.on{opacity:1;text-shadow:0 0 16px currentColor,0 0 30px #fff;transform:scale(1.3)}
+#hint{position:absolute;left:0;right:0;top:calc(17% + 108px);text-align:center;font-size:12px;font-weight:800;letter-spacing:3px;opacity:.9;text-shadow:0 0 10px rgba(0,0,0,.6)}
+#cm{position:fixed;left:-80px;top:-80px;width:160px;height:160px;pointer-events:none;opacity:0;transition:opacity .15s;will-change:transform}
+#cm circle{fill:none;stroke:#d8b4fe;stroke-width:6;stroke-linecap:round;stroke-dasharray:0 100}#cm #cmT{stroke:rgba(255,255,255,.14);stroke-dasharray:100 0}#cm #cmG{stroke-width:16;opacity:.3}
+</style>
+<script>if('serviceWorker' in navigator&&location.hostname!=='appassets.androidplatform.net'&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')&&!/[?&]nosw/.test(location.search)){addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}</script>
+</head><body>
+<canvas id="c"></canvas>
+<div id="vign"></div><div id="edge"></div><div id="aurora"></div><div id="fever"></div><div id="flash"></div>
+<svg id="cm" viewBox="0 0 100 100"><g transform="rotate(-90 50 50)"><circle id="cmT" cx="50" cy="50" r="42" pathLength="100"/><circle id="cmG" cx="50" cy="50" r="42" pathLength="100"/><circle id="cmF" cx="50" cy="50" r="42" pathLength="100"/></g></svg>
+<div id="hud">
+ <div id="top">
+  <div class="col"><div class="lbl">SCORE</div><div id="score">0</div></div>
+  <div class="col mid"><div id="mult">x1</div><div id="bar"><i id="barfill"></i></div></div>
+  <div class="col r"><div class="lbl">BEST</div><div id="best">0</div><div id="shields"><i></i><i></i><i></i></div></div>
+ </div>
+ <div id="act"></div><div id="pips"><span style="display:none">●</span><span style="display:none">●</span><span style="display:none">●</span><span style="display:none">●</span><span style="display:none">●</span></div><div id="hint"></div>
+ <div id="beatbar"><i id="bl"></i><i id="br"></i><b id="bc"></b></div>
+ <div id="fb"></div><div id="combo"></div>
+</div>
+<div id="start" class="screen">
+ <h1>IAMDOPAMINE</h1><div class="soft">SOFT</div>
+ <div class="sub">TAP THE JELLY ON THE BEAT</div>
+ <div class="btn">TAP TO PLAY</div>
+ <div class="legend"><div><b style="background:#5eead4;color:#5eead4"></b>AQUA GATE — ONE TAP AT IMPACT</div><div><b style="background:#fda4af;color:#fda4af"></b>CORAL BLOOM — RAPID TAPS</div><div><b style="background:#c4b5fd;color:#c4b5fd"></b>LAVENDER IRIS — HOLD, RELEASE ON THE DROP</div></div>
+</div>
+<div id="over" class="screen hidden">
+ <div class="go-t">SQUISHED!</div>
+ <div id="final">0</div>
+ <div id="newbest">NEW BEST</div>
+ <div id="bestline"></div>
+ <div class="btn">TAP TO BOUNCE BACK</div>
+</div>
+<div id="pause" class="screen hidden"><div class="btn">TAP TO RESUME</div></div>
+<script type="module" src="./game.js"></script>
+</body></html>
